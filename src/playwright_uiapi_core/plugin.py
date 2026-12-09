@@ -11,9 +11,11 @@ import pytest
 from playwright_uiapi_core.api import _api_sessions, api_as, api_login_steps, api_request  # noqa: F401
 from playwright_uiapi_core.auth import _auth_states, login_as, login_steps  # noqa: F401
 from playwright_uiapi_core.config import Settings, load_settings
+from playwright_uiapi_core.data import cleanup, load_data  # noqa: F401
 from playwright_uiapi_core.health import check_health, urls_to_check
 from playwright_uiapi_core.log_setup import LOGGER_NAME, close_logging, setup_logging
 from playwright_uiapi_core.results import RunRecorder, create_run_dir
+from playwright_uiapi_core.retention import remove_old_files
 
 # Key for storing Settings on the pytest config object.
 SETTINGS_KEY = pytest.StashKey[Settings]()
@@ -56,6 +58,10 @@ def pytest_configure(config: pytest.Config) -> None:
     # process writes results; it receives every worker's test reports anyway.
     is_worker = hasattr(config, "workerinput")
     if not is_worker and not config.option.collectonly:
+        removed = remove_old_files(config.rootpath, settings.retention_days)
+        if removed:
+            log.info("old logs and reports deleted", extra={"count": len(removed)})
+
         run_dir = create_run_dir(config.rootpath / "runs")
         info = {
             "env": settings.env,
