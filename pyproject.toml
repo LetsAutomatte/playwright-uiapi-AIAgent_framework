@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "playwright-uiapi-core"
+version = "0.1.0"
+description = "Shared pytest + Playwright framework for UI and API tests"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8",
+    "pytest-playwright>=0.5",
+    "pytest-rerunfailures>=14",
+    "pytest-xdist>=3",
+    "pytest-html>=4",
+    "python-dotenv>=1",
+    "python-json-logger>=3",
+    "PyYAML>=6",
+]
+
+# This is what makes pytest load our plugin automatically after `pip install`.
+[project.entry-points.pytest11]
+playwright_uiapi_core = "playwright_uiapi_core.plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "--strict-markers"
