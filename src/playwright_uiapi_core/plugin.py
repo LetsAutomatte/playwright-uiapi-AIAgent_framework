@@ -1,4 +1,4 @@
-"""pytest entry point: options, markers, settings and shared fixtures.
+"""pytest entry point: options, markers, settings, logging, results and shared fixtures.
 
 pytest finds this module through the `pytest11` entry point in pyproject.toml.
 """
@@ -6,6 +6,8 @@ pytest finds this module through the `pytest11` entry point in pyproject.toml.
 import pytest
 
 from playwright_uiapi_core.config import Settings, load_settings
+from playwright_uiapi_core.log_setup import close_logging, setup_logging
+from playwright_uiapi_core.results import RunRecorder, create_run_dir
 
 # Key for storing Settings on the pytest config object.
 SETTINGS_KEY = pytest.StashKey[Settings]()
@@ -37,6 +39,26 @@ def pytest_configure(config: pytest.Config) -> None:
     if not config.getoption("base_url", default=None) and settings.base_url:
         config.option.base_url = settings.base_url
 
+    log = setup_logging(config.rootpath, settings.secrets)
+
+    # With pytest-xdist (-n 4) there is one main process plus workers. Only the main
+    # process writes results; it receives every worker's test reports anyway.
+    is_worker = hasattr(config, "workerinput")
+    if not is_worker and not config.option.collectonly:
+        run_dir = create_run_dir(config.rootpath / "runs")
+        info = {
+            "env": settings.env,
+            "base_url": settings.base_url,
+            "markers": config.option.markexpr or None,  # the -m expression, e.g. "smoke"
+            "command": "pytest " + " ".join(config.invocation_params.args),
+        }
+        config.pluginmanager.register(RunRecorder(run_dir, info), "uiapi_run_recorder")
+        log.info("run started", extra={"run_id": run_dir.name, **info})
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    close_logging()
+
 
 # tryfirst=True: run before pytest applies `-m`, so `-m regression` also selects smoke tests.
 @pytest.hookimpl(tryfirst=True)
@@ -44,6 +66,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if item.get_closest_marker("smoke") and not item.get_closest_marker("regression"):
             item.add_marker(pytest.mark.regression)
+
+        # Attach markers and browser to the test, so they appear in results.json.
+        # user_properties travel with each test report (also from xdist workers).
+        markers = [name for name in MARKERS if item.get_closest_marker(name)]
+        callspec = getattr(item, "callspec", None)
+        browser = callspec.params.get("browser_name") if callspec else None
+        item.user_properties += [("markers", markers), ("browser", browser)]
 
 
 @pytest.fixture(scope="session")

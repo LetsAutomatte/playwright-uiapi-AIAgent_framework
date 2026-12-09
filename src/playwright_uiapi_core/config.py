@@ -18,6 +18,12 @@ class Settings:
     username: str = ""
     # repr=False keeps the password out of printed output and error messages.
     password: str = field(default="", repr=False)
+    # Every secret value from .env, so the logger can mask them.
+    secrets: tuple[str, ...] = field(default=(), repr=False)
+
+
+# Any .env key containing one of these words is treated as a secret.
+SECRET_WORDS = ("PASSWORD", "SECRET", "TOKEN", "KEY")
 
 
 def load_settings(root: Path, env: str | None = None) -> Settings:
@@ -38,4 +44,7 @@ def load_settings(root: Path, env: str | None = None) -> Settings:
         base_url=get("BASE_URL").rstrip("/"),
         username=get("APP_USERNAME"),
         password=get("APP_PASSWORD"),
+        secrets=tuple(
+            get(key) for key in values if any(word in key.upper() for word in SECRET_WORDS) and get(key)
+        ),
     )

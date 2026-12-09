@@ -7,6 +7,8 @@ Shared pytest + Playwright framework for UI and API tests. Installing it registe
 - `--base-url` filled from `BASE_URL` in `.env`
 - Markers `smoke` and `regression` (smoke tests are also selected by `-m regression`)
 - `settings` fixture (base URL, credentials) and `BasePage` for page objects
+- Per run: `runs/<date>_<time>_run-<n>/results.json` and `summary.json`
+- JSON logs in `logs/<date>/run.log`, secrets from `.env` masked as `****`
 
 ## Develop
 ```bash
