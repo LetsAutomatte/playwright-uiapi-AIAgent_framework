@@ -30,6 +30,8 @@ class Settings:
     session_max_age: int = 240
     # Logs and reports older than this many days are deleted at the start of a run.
     retention_days: int = 30
+    # HTML attribute used by page.get_by_test_id(), e.g. "data-test" (Playwright default: data-testid).
+    test_id_attribute: str = ""
     username: str = ""
     # repr=False keeps the password out of printed output and error messages.
     password: str = field(default="", repr=False)
@@ -75,6 +77,7 @@ def load_settings(root: Path, env: str | None = None) -> Settings:
         health_urls=tuple(url.strip() for url in get("HEALTH_URLS").split(",") if url.strip()),
         session_max_age=int(get("SESSION_MAX_AGE_SECONDS") or 240),
         retention_days=int(get("RETENTION_DAYS") or 30),
+        test_id_attribute=get("TEST_ID_ATTRIBUTE"),
         username=get("APP_USERNAME"),
         password=get("APP_PASSWORD"),
         secrets=tuple(

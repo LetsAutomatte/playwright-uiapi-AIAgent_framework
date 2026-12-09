@@ -113,3 +113,12 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 def settings(pytestconfig: pytest.Config) -> Settings:
     """Settings for the chosen environment (base URL, credentials)."""
     return pytestconfig.stash[SETTINGS_KEY]
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _test_id_attribute(request: pytest.FixtureRequest, settings: Settings) -> None:
+    """If TEST_ID_ATTRIBUTE is set (e.g. data-test), page.get_by_test_id() uses that attribute."""
+    if settings.test_id_attribute:
+        # Only start Playwright when needed, so tests without a browser stay fast.
+        playwright = request.getfixturevalue("playwright")
+        playwright.selectors.set_test_id_attribute(settings.test_id_attribute)

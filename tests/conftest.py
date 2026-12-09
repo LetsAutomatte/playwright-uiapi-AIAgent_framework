@@ -12,13 +12,26 @@ pytest_plugins = ["pytester"]
 
 @pytest.fixture
 def login_steps():
-    """How to log in to the sample app. Used by login_as() from playwright-uiapi-core."""
+    """How to log in through the UI. Used by login_as() from playwright-uiapi-core."""
 
     def steps(page, user):
         login_page = LoginPage(page)
         login_page.open()
         login_page.login(user.username, user.password)
-        expect(page).to_have_url(re.compile(r"/inventory\.html$"))  # login worked
+        expect(login_page.user_menu).to_be_visible()  # login worked (customer and admin)
+        expect(page).not_to_have_url(re.compile(r"/auth/login"))
+
+    return steps
+
+
+@pytest.fixture
+def api_login_steps():
+    """How to log in through the API. Used by api_as() from playwright-uiapi-core."""
+
+    def steps(request, user):
+        response = request.post("users/login", data={"email": user.username, "password": user.password})
+        assert response.ok, f"API login failed for role '{user.role}': {response.status}"
+        return response.json()["access_token"]  # sent as "Authorization: Bearer <token>"
 
     return steps
 
