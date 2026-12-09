@@ -3,6 +3,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from local_app import start_local_app
 from pages.login_page import LoginPage
 
 # pytester: pytest's built-in helper for testing plugins (runs pytest in a temp folder).
@@ -20,3 +21,11 @@ def login_steps():
         expect(page).to_have_url(re.compile(r"/inventory\.html$"))  # login worked
 
     return steps
+
+
+@pytest.fixture
+def local_app():
+    """A local web app on a free port (see local_app.py); stopped after the test."""
+    server = start_local_app()
+    yield server
+    server.shutdown()

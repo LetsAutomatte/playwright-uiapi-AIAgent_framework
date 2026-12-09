@@ -3,12 +3,16 @@
 pytest finds this module through the `pytest11` entry point in pyproject.toml.
 """
 
+import logging
+
 import pytest
 
 # Importing fixtures here makes pytest register them for every project using the plugin.
+from playwright_uiapi_core.api import _api_sessions, api_as, api_login_steps, api_request  # noqa: F401
 from playwright_uiapi_core.auth import _auth_states, login_as, login_steps  # noqa: F401
 from playwright_uiapi_core.config import Settings, load_settings
-from playwright_uiapi_core.log_setup import close_logging, setup_logging
+from playwright_uiapi_core.health import check_health, urls_to_check
+from playwright_uiapi_core.log_setup import LOGGER_NAME, close_logging, setup_logging
 from playwright_uiapi_core.results import RunRecorder, create_run_dir
 
 # Key for storing Settings on the pytest config object.
@@ -25,6 +29,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--env",
         default=None,
         help="environment name; loads .env.<name> on top of .env",
+    )
+    parser.addoption(
+        "--skip-health",
+        action="store_true",
+        help="do not check that the app is reachable before the run",
     )
 
 
@@ -56,6 +65,23 @@ def pytest_configure(config: pytest.Config) -> None:
         }
         config.pluginmanager.register(RunRecorder(run_dir, info), "uiapi_run_recorder")
         log.info("run started", extra={"run_id": run_dir.name, **info})
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    """Health check before any test runs (main process only, not for --collect-only)."""
+    config = session.config
+    if hasattr(config, "workerinput") or config.option.collectonly or config.getoption("--skip-health"):
+        return
+    urls = urls_to_check(config.stash[SETTINGS_KEY])
+    if not urls:
+        return
+    problems = check_health(urls)
+    log = logging.getLogger(LOGGER_NAME)
+    if problems:
+        log.error("health check failed", extra={"problems": problems})
+        # pytest.exit stops the whole run; returncode 3 = "internal error" in pytest terms.
+        pytest.exit("Health check failed: " + "; ".join(problems) + " (use --skip-health to run anyway)", returncode=3)
+    log.info("health check passed", extra={"urls": urls})
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:

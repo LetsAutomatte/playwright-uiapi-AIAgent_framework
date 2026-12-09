@@ -48,7 +48,7 @@ Supporting: manual runner (Playwright MCP), healer, reporter.
 - Make sure ANTHROPIC_API_KEY is NOT set, so Claude Code uses the Pro subscription (`/status` to check).
 
 ## Version 1 scope (about 4 weeks)
-- Week 1: `playwright-uiapi-core` plugin + sample project (smoke test on saucedemo.com, report, results, logs)
+- Week 1: `playwright-uiapi-core` plugin + sample project (demo on practicesoftwaretesting.com: UI + API + admin/customer roles, report, results, logs)
 - Week 2: agents and slash commands in Claude Code
 - Week 3: UI (FastAPI) and connectors (Jira, Excel)
 - Week 4: dashboard, CI pipeline file, demo
@@ -56,4 +56,5 @@ Later: Update/Remove, direct push to Xray/TestRail/Azure DevOps, Word source, BD
 
 ## Current status
 - Mac, Python 3.13.5, VS Code with Claude Code extension, logged in with Claude Pro.
-- Next step: create `playwright-uiapi-core` with a clean venv and the first smoke test.
+- Demo app: https://practicesoftwaretesting.com (UI) and https://api.practicesoftwaretesting.com (API, bearer token expires after 5 min).
+- Done in playwright-uiapi-core: plugin skeleton, results/summary files, JSON logs, login_as, BaseApi/api_as, health check.

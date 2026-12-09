@@ -27,7 +27,7 @@ def run(pytester: pytest.Pytester):
     """Run the sample tests once in a temp project and return that project's folder."""
     pytester.makefile("", **{".env": "BASE_URL=https://example.com\nAPP_PASSWORD=supersecret123\n"})
     pytester.makepyfile(test_sample=SAMPLE_TESTS)
-    result = pytester.runpytest_subprocess()
+    result = pytester.runpytest_subprocess("--skip-health")
     result.assert_outcomes(passed=1, failed=1, skipped=1)
     return pytester.path
 
@@ -77,7 +77,7 @@ def test_flaky():
 
 def test_s003_rerun_counts_as_flaky(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(test_sample=FLAKY_TEST)
-    result = pytester.runpytest_subprocess("--reruns", "1")
+    result = pytester.runpytest_subprocess("--reruns", "1", "--skip-health")
     result.assert_outcomes(passed=1)
 
     run_dir = next((pytester.path / "runs").iterdir())

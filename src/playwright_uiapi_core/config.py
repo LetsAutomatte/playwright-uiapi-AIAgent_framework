@@ -22,6 +22,12 @@ class User:
 class Settings:
     env: str
     base_url: str
+    # API address; falls back to BASE_URL when API_BASE_URL is not set.
+    api_base_url: str = ""
+    # Extra URLs the health check calls before a run (HEALTH_URLS, comma separated).
+    health_urls: tuple[str, ...] = ()
+    # Log in again when a saved session is older than this (many apps expire tokens after 5 min).
+    session_max_age: int = 240
     username: str = ""
     # repr=False keeps the password out of printed output and error messages.
     password: str = field(default="", repr=False)
@@ -63,6 +69,9 @@ def load_settings(root: Path, env: str | None = None) -> Settings:
     return Settings(
         env=env or "default",
         base_url=get("BASE_URL").rstrip("/"),
+        api_base_url=(get("API_BASE_URL") or get("BASE_URL")).rstrip("/"),
+        health_urls=tuple(url.strip() for url in get("HEALTH_URLS").split(",") if url.strip()),
+        session_max_age=int(get("SESSION_MAX_AGE_SECONDS") or 240),
         username=get("APP_USERNAME"),
         password=get("APP_PASSWORD"),
         secrets=tuple(
