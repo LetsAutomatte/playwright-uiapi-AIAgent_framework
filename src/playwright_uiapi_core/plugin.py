@@ -5,6 +5,8 @@ pytest finds this module through the `pytest11` entry point in pyproject.toml.
 
 import pytest
 
+# Importing fixtures here makes pytest register them for every project using the plugin.
+from playwright_uiapi_core.auth import _auth_states, login_as, login_steps  # noqa: F401
 from playwright_uiapi_core.config import Settings, load_settings
 from playwright_uiapi_core.log_setup import close_logging, setup_logging
 from playwright_uiapi_core.results import RunRecorder, create_run_dir

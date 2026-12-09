@@ -12,6 +12,13 @@ from dotenv import dotenv_values
 
 
 @dataclass(frozen=True)
+class User:
+    role: str
+    username: str
+    password: str = field(default="", repr=False)
+
+
+@dataclass(frozen=True)
 class Settings:
     env: str
     base_url: str
@@ -20,6 +27,21 @@ class Settings:
     password: str = field(default="", repr=False)
     # Every secret value from .env, so the logger can mask them.
     secrets: tuple[str, ...] = field(default=(), repr=False)
+    # All values read from the .env files (kept for user() below).
+    values: dict = field(default_factory=dict, repr=False)
+
+    def user(self, role: str = "app") -> User:
+        """Credentials for a role: role "admin" reads ADMIN_USERNAME and ADMIN_PASSWORD."""
+        prefix = role.upper()
+        username = _lookup(f"{prefix}_USERNAME", self.values)
+        if not username:
+            raise KeyError(f"No user for role '{role}': set {prefix}_USERNAME and {prefix}_PASSWORD in .env")
+        return User(role, username, _lookup(f"{prefix}_PASSWORD", self.values))
+
+
+def _lookup(key: str, values: dict) -> str:
+    # Real environment variables win (useful in CI), then the .env files.
+    return os.environ.get(key) or values.get(key) or ""
 
 
 # Any .env key containing one of these words is treated as a secret.
@@ -36,8 +58,7 @@ def load_settings(root: Path, env: str | None = None) -> Settings:
         values.update(dotenv_values(env_file))
 
     def get(key: str) -> str:
-        # Real environment variables win (useful in CI), then the .env files.
-        return os.environ.get(key) or values.get(key) or ""
+        return _lookup(key, values)
 
     return Settings(
         env=env or "default",
@@ -47,4 +68,5 @@ def load_settings(root: Path, env: str | None = None) -> Settings:
         secrets=tuple(
             get(key) for key in values if any(word in key.upper() for word in SECRET_WORDS) and get(key)
         ),
+        values=values,
     )
