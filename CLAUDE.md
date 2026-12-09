@@ -16,6 +16,12 @@
 2. `qa-kit` — private tool (CLI, web UI, agents, connectors). Never goes to clients.
 3. One client project per client, created by `qa-kit init <name>`, runs with plain `pytest`.
 
+## Where the AI agents live (decision, December 2026)
+- Agents and slash commands are in `.claude/agents/` and `.claude/commands/` of THIS repo (`playwright-uiapi-core`), at the repo root, never inside `src/`, so the wheel does not contain them.
+- Requirement documents and drawings go in the client project: `../toolshop-demo/requirements/<doc>/` (`source/`, `stories/`, `analysis/`, `exports/`); scenarios will go in `../toolshop-demo/scenarios/`. Plain-code tools are in `tools/` of this repo (import requirements, render flows, export/import the client sheet), not in `src/`.
+- Generated page objects, API clients and tests go into the demo project `../toolshop-demo`, not into this repo's `tests/` (those test the plugin itself).
+- Never hand this repo to a client as a folder; give them the wheel, or remove `.claude/` first.
+
 ## Rules for all code
 - Keep `playwright-uiapi-core` small: fixtures, config/.env loading, login sessions (storage state per role), test data, BasePage, base API client, health check, results files, JSON logs.
 - Markers: `smoke`, `regression` (smoke is a subset of regression). Run: `pytest -m smoke`.
