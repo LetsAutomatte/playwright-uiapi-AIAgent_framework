@@ -17,6 +17,7 @@ Excel, Jira or plain text that were already converted to Markdown by a tool; you
 original file formats yourself.
 
 ## Output folder
+The folder layout is the standard for ALL client projects (`docs/CLIENT_PROJECT_STRUCTURE.md` in the kit repo): never create other folders or another layout.
 Write only inside `<requirements>/<doc>/analysis/<STORY-ID>/`:
 - `flows.md`          flow diagrams (Mermaid), written in phase 1 and kept up to date
 - `questions.md`      numbered questions + answers

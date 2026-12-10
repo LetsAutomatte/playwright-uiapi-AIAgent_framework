@@ -22,6 +22,11 @@
 - Generated page objects, API clients and tests go into the demo project `../toolshop-demo`, not into this repo's `tests/` (those test the plugin itself).
 - Never hand this repo to a client as a folder; give them the wheel, or remove `.claude/` first.
 
+## Client project structure (decision, December 2026)
+- ONE standard layout for every client: see `docs/CLIENT_PROJECT_STRUCTURE.md`. Agents follow it and never invent another one.
+- Layer first, then module: `scenarios/<doc>/ui|api/<module>/<STORY>.md` and `tests/ui|api/<module>/test_<feature>.py`; pages and API clients also by module.
+- Module names come from `requirements/<doc>/modules.md`. Cross-layer rules are written once per layer.
+
 ## Rules for all code
 - Keep `playwright-uiapi-core` small: fixtures, config/.env loading, login sessions (storage state per role), test data, BasePage, base API client, health check, results files, JSON logs.
 - Markers: `smoke`, `regression` (smoke is a subset of regression). Run: `pytest -m smoke`.
@@ -37,3 +42,4 @@
 - Work in small steps; show me the plan before large changes and explain each new file in one or two lines.
 - Prefer Sonnet-level effort; I am on Claude Pro, so avoid unnecessary long outputs.
 - Ask before deleting files or changing anything outside this project.
+- Flow per story: analyse -> scenarios (Excel sheet) -> review -> manual run (UI via Playwright MCP, report) -> decisions -> automation. See `docs/CLIENT_PROJECT_STRUCTURE.md`.
